@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./model
+      dockerfile: Dockerfile.backend
+    container_name: factlens-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./model:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: app/Dockerfile.frontend
+    container_name: factlens-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - BACKEND_URL=http://backend:5000
+      - PYTHON_PATH=python3
+    depends_on:
+      - backend
+    restart: unless-stopped
